@@ -11,6 +11,14 @@ def require_author(user: User):
         )
 
 
+def require_role(user: User, role: str):
+    if user.role != role:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Only {role}s can perform this action",
+        )
+
+
 def require_book_owner(user: User, book: Book):
     if user.role == "admin":
         return

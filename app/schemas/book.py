@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -6,6 +6,14 @@ from typing import Optional
 class BookCreate(BaseModel):
     title: str
     description: Optional[str] = None
+    author_id: Optional[int] = None
+
+
+class BookAuthorOut(BaseModel):
+    id: int
+    display_name: str | None
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BookUpdate(BaseModel):
@@ -21,6 +29,6 @@ class BookOut(BaseModel):
     is_available: bool
     author_id: int
     created_at: datetime
+    author: BookAuthorOut
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

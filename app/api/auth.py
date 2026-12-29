@@ -13,6 +13,8 @@ router = APIRouter()
 
 @router.post("/register", response_model=UserOut)
 def register(user_in: UserCreate, db: Session = Depends(get_db)):
+    if user_in.role not in {"user", "author"}:
+        raise HTTPException(status_code=422, detail="Role must be user or author")
     if get_user_by_email(db, user_in.email):
         raise HTTPException(status_code=400, detail="Email already registered")
 
