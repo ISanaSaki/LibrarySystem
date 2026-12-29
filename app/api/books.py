@@ -18,8 +18,18 @@ def create_book(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    author = require_author(current_user)
-    return crud_book.create_book(db=db, book=book, author_id=current_user.id)
+    require_author(current_user)
+    if current_user.role == "admin":
+        if book.author_id is None:
+            raise HTTPException(status_code=422, detail="Admin must provide an author_id")
+        author_id = book.author_id
+    else:
+        if current_user.author is None:
+            raise HTTPException(status_code=400, detail="Create an author profile before creating books")
+        if book.author_id is not None and book.author_id != current_user.author.id:
+            raise HTTPException(status_code=403, detail="Authors can only assign books to their own profile")
+        author_id = current_user.author.id
+    return crud_book.create_book(db=db, book=book, author_id=author_id)
 
 @router.get("/", response_model=List[BookOut])
 def list_books(

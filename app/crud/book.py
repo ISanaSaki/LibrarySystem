@@ -3,6 +3,7 @@ from typing import Optional
 
 from app.models.book import Book
 from app.models.author import Author
+from app.models.borrow import Borrow
 from app.schemas.book import BookCreate, BookUpdate
 from fastapi import HTTPException, status
 
@@ -61,5 +62,11 @@ def update_book(db: Session, book: Book, data: BookUpdate):
 
 
 def delete_book(db: Session, book: Book):
+    has_history = db.query(Borrow.id).filter(Borrow.book_id == book.id).first()
+    if has_history:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This book has borrow history and cannot be deleted",
+        )
     db.delete(book)
     db.commit()

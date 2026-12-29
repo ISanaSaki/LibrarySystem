@@ -7,6 +7,7 @@ class Author(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     bio=Column(String,nullable=True)
+    display_name = Column(String, nullable=True)
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),

@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.models.borrow import Borrow
 from app.models.book import Book
@@ -42,7 +43,7 @@ def return_book(db: Session, user_id: int, book: Book):
             detail="You have not borrowed this book"
         )
 
-    borrow.returned_at = borrow.borrowed_at.now()
+    borrow.returned_at = datetime.now(timezone.utc)
     book.is_available = True
 
     db.commit()
