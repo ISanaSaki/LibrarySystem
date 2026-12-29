@@ -1,12 +1,4 @@
 @font-face {
-  font-family: "Markazi Text";
-  src: url("../assets/fonts/MarkaziText-Variable.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Vazirmatn";
   src: url("../assets/fonts/Vazirmatn-Variable.ttf") format("truetype");
   font-style: normal;
@@ -46,7 +38,7 @@
   --space-7: 4.5rem;
   --space-8: 6rem;
   --font-body: "Vazirmatn", Tahoma, sans-serif;
-  --font-display: "Markazi Text", Georgia, serif;
+  --font-display: "Vazirmatn", Tahoma, sans-serif;
   --text-sm: 0.88rem;
   --text-base: 1rem;
   --text-lg: 1.25rem;

@@ -1,4 +1,4 @@
-﻿# LibrarySystem
+# LibrarySystem
 
 A same-origin library application with a FastAPI API and a Persian, right-to-left web interface. The backend uses PostgreSQL, SQLAlchemy, Alembic migrations, and JWT authentication. The frontend is semantic HTML, CSS, and vanilla JavaScript modules; it has no build step.
 
@@ -61,7 +61,6 @@ The script asks for an email and password. Sign in at `/login.html` with that em
 - `/my-borrows.html` — active loans for the signed-in reader
 - `/author.html` — author profile and book management
 - `/admin.html` — author assignment, book management, statistics, and borrowed books
-- `/style-guide.html` — design system and icon motion sheet
 
 ## Screenshots
 

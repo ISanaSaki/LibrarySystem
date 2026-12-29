@@ -94,10 +94,8 @@ def test_borrowed_report_requires_admin(client):
 
 def test_frontend_and_api_docs_are_served(client):
     home = client.get("/")
-    guide = client.get("/style-guide.html")
     docs = client.get("/docs")
-    assert home.status_code == 200 and "برای هر قصه" in home.text
-    assert guide.status_code == 200 and "شیت آیکون و حرکت" in guide.text
+    assert home.status_code == 200 and "کنج دنج" in home.text
     assert docs.status_code == 200
     for path in (
         "/books.html",
@@ -115,6 +113,7 @@ def test_frontend_and_api_docs_are_served(client):
 def test_custom_frontend_404_keeps_api_routes(client):
     page = client.get("/no-such-page")
     api = client.get("/api/reports/stats")
+    assert client.get("/style-guide.html").status_code == 404
     assert page.status_code == 404 and "صفحه پیدا نشد" in page.text
     assert api.status_code == 200 and set(api.json()) == {"total", "available", "borrowed"}
 

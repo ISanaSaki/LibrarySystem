@@ -40,7 +40,7 @@ export function createBookCover(title, compact = false) {
   cover.setAttribute("aria-hidden", "true");
   cover.append(makeNode("span", "cover-ornament", "❧"));
   cover.append(makeNode("span", "cover-title", title || "بی‌عنوان"));
-  cover.append(makeNode("span", "cover-subtitle", "دفتر کتابخانهٔ سبزینه"));
+  cover.append(makeNode("span", "cover-subtitle", "دفتر کتابخانهٔ کنج دنج"));
   return cover;
 }
 

@@ -47,11 +47,11 @@ export async function mountShell() {
   const header = node("div", "site-header");
   const brand = node("a", "brand");
   brand.href = "/";
-  brand.setAttribute("aria-label", "کتابخانهٔ سبزینه، صفحهٔ خانه");
+  brand.setAttribute("aria-label", "کنج دنج (KonjDenj), صفحهٔ خانه");
   const mark = node("span", "brand-mark");
   mark.append(bookIcon());
   const copy = node("span", "brand-copy");
-  copy.append(node("strong", "", "سبزینه"), node("small", "", "کتابخانهٔ آرام"));
+  copy.append(node("strong", "", "کنج دنج"), node("small", "", "KonjDenj"));
   brand.append(mark, copy);
 
   const nav = node("nav", "main-nav");

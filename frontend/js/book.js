@@ -77,7 +77,7 @@ async function loadBook(user) {
       borrowedByMe = loans.some((loan) => String(loan.book_id) === String(book.id));
     }
     renderBook(book, user, borrowedByMe);
-    document.title = `${book.title} | سبزینه`;
+    document.title = `${book.title} | کنج دنج`;
     errorPanel.hidden = true;
   } catch (error) {
     detail.replaceChildren();
