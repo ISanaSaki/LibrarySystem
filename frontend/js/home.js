@@ -1,5 +1,5 @@
 import { apiRequest } from "./api.js";
-import "./site.js";
+import { mountShell } from "./shell.js";
 
 const statsPanel = document.querySelector("[data-stats]");
 const errorPanel = document.querySelector("[data-stats-error]");
@@ -42,4 +42,4 @@ async function loadStats() {
   }
 }
 
-loadStats();
+mountShell().then(loadStats);

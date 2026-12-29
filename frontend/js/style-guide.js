@@ -1,4 +1,6 @@
-import "./site.js";
+import { mountShell } from "./shell.js";
+
+mountShell();
 
 const dialog = document.querySelector("[data-demo-dialog]");
 document.querySelector("[data-open-dialog]").addEventListener("click", () => dialog.showModal());

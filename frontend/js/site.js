@@ -1,18 +1,23 @@
 const savedTheme = localStorage.getItem("library_theme");
 if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";
 
-document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-  button.addEventListener("click", () => {
+document.addEventListener("click", (event) => {
+  const themeButton = event.target.closest("[data-theme-toggle]");
+  if (themeButton) {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     localStorage.setItem("library_theme", next);
-  });
-});
+    return;
+  }
 
-document.querySelectorAll(".button, .nav-link, .theme-toggle").forEach((control) => {
-  control.addEventListener("click", () => {
-    control.classList.remove("is-activated");
-    requestAnimationFrame(() => control.classList.add("is-activated"));
-    window.setTimeout(() => control.classList.remove("is-activated"), 650);
-  });
+  const control = event.target.closest(".button, .nav-link, .theme-toggle");
+  if (!control) return;
+  if (control.matches("[data-logout]")) {
+    sessionStorage.removeItem("library_token");
+    window.location.assign("/");
+    return;
+  }
+  control.classList.remove("is-activated");
+  requestAnimationFrame(() => control.classList.add("is-activated"));
+  window.setTimeout(() => control.classList.remove("is-activated"), 650);
 });

@@ -99,4 +99,22 @@ def test_frontend_and_api_docs_are_served(client):
     assert home.status_code == 200 and "برای هر قصه" in home.text
     assert guide.status_code == 200 and "شیت آیکون و حرکت" in guide.text
     assert docs.status_code == 200
+    for path in (
+        "/books.html",
+        "/book.html",
+        "/login.html",
+        "/register.html",
+        "/my-borrows.html",
+        "/author.html",
+        "/admin.html",
+        "/404.html",
+    ):
+        assert client.get(path).status_code == 200
+
+
+def test_custom_frontend_404_keeps_api_routes(client):
+    page = client.get("/no-such-page")
+    api = client.get("/api/reports/stats")
+    assert page.status_code == 404 and "صفحه پیدا نشد" in page.text
+    assert api.status_code == 200 and set(api.json()) == {"total", "available", "borrowed"}
 

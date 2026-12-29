@@ -23,6 +23,9 @@
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.45rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: transparent; cursor: pointer; transition: border-color var(--transition), background var(--transition); }
 .theme-toggle:hover { border-color: var(--gold); background: var(--surface-raised); }
 .theme-toggle span { font-size: var(--text-sm); }
+.header-actions { display: flex; align-items: center; gap: 0.45rem; }
+.logout-button { min-height: 44px; padding-inline: 0.85rem; border: 0; border-radius: var(--radius-pill); color: var(--muted); background: transparent; cursor: pointer; }
+.logout-button:hover { color: var(--forest); background: var(--surface-raised); }
 .icon { width: 1.55rem; height: 1.55rem; overflow: visible; }
 .icon-fill { fill: var(--gold-light); opacity: 0.68; }
 .icon-line { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
