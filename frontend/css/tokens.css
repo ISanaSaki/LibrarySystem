@@ -1,0 +1,95 @@
+@font-face {
+  font-family: "Markazi Text";
+  src: url("../assets/fonts/MarkaziText-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../assets/fonts/Vazirmatn-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --forest: #24402f;
+  --forest-deep: #193024;
+  --walnut: #3b2416;
+  --gold: #b08d57;
+  --gold-light: #d9bc7f;
+  --paper: #f4eddf;
+  --paper-bright: #fbf8f0;
+  --ink: #2b241e;
+  --muted: #685f55;
+  --line: #dfd1b8;
+  --surface: #fffdf8;
+  --surface-raised: #f9f4e9;
+  --success: #24402f;
+  --danger: #853d31;
+  --focus: #805c27;
+  --shadow-soft: 0 18px 48px rgb(43 36 30 / 9%);
+  --shadow-card: 0 8px 22px rgb(43 36 30 / 7%);
+  --radius-sm: 0.55rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.65rem;
+  --radius-pill: 999px;
+  --space-1: 0.35rem;
+  --space-2: 0.65rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --space-7: 4.5rem;
+  --space-8: 6rem;
+  --font-body: "Vazirmatn", Tahoma, sans-serif;
+  --font-display: "Markazi Text", Georgia, serif;
+  --text-sm: 0.88rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.65rem;
+  --transition: 180ms ease;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1c2720;
+  --paper-bright: #25342a;
+  --ink: #f3ead9;
+  --muted: #c6b99f;
+  --line: #4a5447;
+  --surface: #29362c;
+  --surface-raised: #324032;
+  --forest: #d9bc7f;
+  --forest-deep: #e8d09d;
+  --walnut: #201a15;
+  --gold: #d9bc7f;
+  --gold-light: #f0d79d;
+  --success: #9dc39f;
+  --danger: #f0a392;
+  --focus: #f0d79d;
+  --shadow-soft: 0 18px 48px rgb(0 0 0 / 25%);
+  --shadow-card: 0 8px 22px rgb(0 0 0 / 18%);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.75;
+  transition: background-color var(--transition), color var(--transition);
+}
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+svg { display: block; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+::selection { color: #fffdf8; background: var(--forest); }

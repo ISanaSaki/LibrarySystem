@@ -91,3 +91,12 @@ def test_borrowed_report_requires_admin(client):
     response = client.get("/api/reports/borrowed-books")
     assert response.status_code == 401
 
+
+def test_frontend_and_api_docs_are_served(client):
+    home = client.get("/")
+    guide = client.get("/style-guide.html")
+    docs = client.get("/docs")
+    assert home.status_code == 200 and "برای هر قصه" in home.text
+    assert guide.status_code == 200 and "شیت آیکون و حرکت" in guide.text
+    assert docs.status_code == 200
+
