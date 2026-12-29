@@ -1,172 +1,96 @@
-# 📚 Library Management System API
+﻿# LibrarySystem
 
-A modern **Library Management System** built with **FastAPI**,
-**PostgreSQL**, and **SQLAlchemy**, featuring JWT authentication,
-role-based access control, and full Docker support.
+A same-origin library application with a FastAPI API and a Persian, right-to-left web interface. The backend uses PostgreSQL, SQLAlchemy, Alembic migrations, and JWT authentication. The frontend is semantic HTML, CSS, and vanilla JavaScript modules; it has no build step.
 
-This project allows users to browse and borrow books, authors to manage
-their own books, and admins to oversee the system.
+## Features
 
-------------------------------------------------------------------------
+- Browse, search, and filter books by author and availability
+- View book details and borrow or return books
+- Manage a reader account and active loans
+- Authors can maintain their profile and manage their own books
+- Admins can assign books to authors, manage books, and view library reports
+- Responsive layout, dark theme, keyboard focus states, and locally hosted fonts
 
-## 🚀 Features
+## Requirements
 
--   ✨ User authentication with JWT\
--   ✨ Role-based access (user, author, admin)\
--   ✨ Author profiles & book management\
--   ✨ Borrow & return books\
--   ✨ Availability tracking\
--   ✨ Reports & statistics\
--   ✨ PostgreSQL + Alembic migrations\
--   ✨ Dockerized setup
+- Docker Engine or Docker Desktop with the Compose plugin
+- Python 3.11+ only if you want to run the test suite outside Docker
 
-------------------------------------------------------------------------
+## Configure and run
 
-## 🛠 Tech Stack
+Create a local environment file from the example:
 
--   **Backend:** FastAPI
--   **Database:** PostgreSQL
--   **ORM:** SQLAlchemy
--   **Auth:** JWT (OAuth2 Password Flow)
--   **Migrations:** Alembic
--   **Security:** Argon2 password hashing
--   **Containerization:** Docker & Docker Compose
-
-------------------------------------------------------------------------
-
-## 📂 Project Structure
-
-    app/
-    ├── api/            # API routes (Auth, Books, Authors, Borrow, Reports)
-    ├── core/           # Config, security, dependencies
-    ├── crud/           # Database operations
-    ├── db/             # DB session & initialization
-    ├── models/         # SQLAlchemy models
-    ├── schemas/        # Pydantic schemas
-    ├── utils/          # Permissions & helpers
-    ├── main.py         # Application entry point
-    alembic/            # Database migrations
-    Dockerfile
-    docker-compose.yml
-    requirements.txt
-    .env
-
-------------------------------------------------------------------------
-
-## 🔐 Authentication & Roles
-
-Authentication is handled using **JWT tokens**.
-
-### Roles
-
-**User** - Borrow and return books\
-- View available books
-
-**Author** - Create author profile\
-- Create, update, delete own books
-
-**Admin** - Full access to all resources
-
-------------------------------------------------------------------------
-
-## 🔑 API Endpoints Overview
-
-### Auth
-
--   `POST /api/auth/register` -- Register new user\
--   `POST /api/auth/login` -- Login & receive JWT
-
-### Authors
-
--   `POST /api/authors/` -- Create author profile (Author only)
-
-### Books
-
--   `POST /api/books/` -- Create book (Author/Admin)\
--   `GET /api/books/` -- List books\
--   `GET /api/books/{id}` -- Book details\
--   `PUT /api/books/{id}` -- Update book (Owner/Admin)\
--   `DELETE /api/books/{id}` -- Delete book (Owner/Admin)
-
-### Borrow
-
--   `POST /api/borrow/borrow/{book_id}` -- Borrow a book\
--   `POST /api/borrow/return/{book_id}` -- Return a book
-
-### Reports
-
--   `GET /api/reports/my-borrows` -- My borrowed books\
--   `GET /api/reports/my-books` -- My written books (Author)\
--   `GET /api/reports/borrowed-books` -- All borrowed books\
--   `GET /api/reports/stats` -- Library statistics
-
-------------------------------------------------------------------------
-
-## ⚙️ Environment Variables
-
-Create a `.env` file in the root directory:
-
-``` env
-DATABASE_URL=postgresql://postgres:postgres@db:5432/library
-SECRET_KEY=your_secret_key
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30
+```powershell
+Copy-Item .env.example .env
 ```
 
-------------------------------------------------------------------------
+Set a strong, random `SECRET_KEY` in `.env` (for example, generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Set the same PostgreSQL password in `POSTGRES_PASSWORD` and in `DATABASE_URL`.
 
-## 🐳 Run with Docker (Recommended)
+Build and start the services:
 
-``` bash
-docker-compose up --build
+```sh
+docker compose up --build
 ```
 
-API will be available at:
+The Compose database name is `library_db`. Migrations run when the web container starts. The repository's default web mapping is `8000:8000`, so the UI and API are available at `http://localhost:8000` and the API docs at `http://localhost:8000/docs`. If the host port is already in use, change only the left side of the `ports` mapping (for example, `8001:8000`) and use that host port in the URLs. In this development checkout the host port is `8001`.
 
--   http://localhost:8000\
--   Swagger docs: http://localhost:8000/docs
+Useful commands:
 
-------------------------------------------------------------------------
-
-## 🧪 Run Locally (Without Docker)
-
-``` bash
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+```sh
+docker compose ps
+docker compose logs -f web
+docker compose down
 ```
 
-------------------------------------------------------------------------
+## Create an administrator
 
-## 🧬 Database Migrations
+Public registration accepts reader (`user`) and author (`author`) roles. Create an administrator from an interactive prompt so the password is not included in shell history:
 
-Run migrations inside the container or locally:
-
-``` bash
-alembic upgrade head
+```sh
+docker compose exec web python -m app.scripts.create_admin
 ```
 
-------------------------------------------------------------------------
+The script asks for an email and password. Sign in at `/login.html` with that email and password to open the admin panel.
 
-## 📊 Reports & Statistics
+## Pages
 
--   Total books\
--   Available vs borrowed books\
--   User borrowing history\
--   Author book listings
+- `/` — home page and library statistics
+- `/books.html` — searchable and filterable book list
+- `/book.html?id=<book-id>` — book details and borrow/return action
+- `/login.html` and `/register.html` — authentication
+- `/my-borrows.html` — active loans for the signed-in reader
+- `/author.html` — author profile and book management
+- `/admin.html` — author assignment, book management, statistics, and borrowed books
+- `/style-guide.html` — design system and icon motion sheet
 
-------------------------------------------------------------------------
+## Screenshots
 
-## 🔒 Security Notes
+### Home — desktop
 
--   Passwords are hashed using **Argon2**\
--   JWT tokens are signed and time-limited\
--   Ownership and role checks are enforced at API level
+![Library home page at desktop width](docs/screenshots/home-1440.png)
 
-------------------------------------------------------------------------
+### Books — desktop
 
-## 🤝 Contributing
+![Book listing page at desktop width](docs/screenshots/books-1440.png)
 
-Contributions are welcome!\
-Feel free to open issues or submit pull requests.
+### Home — mobile
+
+![Library home page at mobile width](docs/screenshots/home-360.png)
+
+## Tests
+
+Run the backend tests with the project environment:
+
+```sh
+python -m pytest -q
+```
+
+The tests use an isolated SQLite database and do not connect to the Compose PostgreSQL database.
+
+## Database migrations
+
+Migrations are applied automatically on container startup. To run them manually:
+
+```sh
+docker compose exec web alembic upgrade head
+```
