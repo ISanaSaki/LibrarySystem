@@ -1,4 +1,4 @@
-# LibrarySystem
+# KonjDenj
 
 A same-origin library application with a FastAPI API and a Persian, right-to-left web interface. The backend uses PostgreSQL, SQLAlchemy, Alembic migrations, and JWT authentication. The frontend is semantic HTML, CSS, and vanilla JavaScript modules; it has no build step.
 
