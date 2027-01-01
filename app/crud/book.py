@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import Optional
 
@@ -29,7 +30,10 @@ def create_book(db: Session, book: BookCreate, author_id: int):
 def get_books(
     db: Session,
     author_id: Optional[int] = None,
-    is_available: Optional[bool] = None
+    is_available: Optional[bool] = None,
+    search: Optional[str] = None,
+    page: int = 1,
+    page_size: int = 12,
 ):
     query = db.query(Book)
 
@@ -39,7 +43,23 @@ def get_books(
     if is_available is not None:
         query = query.filter(Book.is_available == is_available)
 
-    return query.all()
+    if search:
+        query = query.filter(Book.title.ilike(f"%{search.strip()}%"))
+
+    total = query.with_entities(func.count(Book.id)).scalar() or 0
+    items = (
+        query.order_by(Book.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "pages": (total + page_size - 1) // page_size,
+    }
 
 
 def get_book(db: Session, book_id: int):

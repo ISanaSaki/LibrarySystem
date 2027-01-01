@@ -10,23 +10,19 @@ const count = document.querySelector("[data-book-count]");
 const search = document.querySelector("#book-search");
 const availability = document.querySelector("#availability-filter");
 const authorFilter = document.querySelector("#author-filter");
-let books = [];
+const pagination = document.querySelector("[data-pagination]");
+const previousPage = document.querySelector("[data-page-previous]");
+const nextPage = document.querySelector("[data-page-next]");
+const pageLabel = document.querySelector("[data-page-label]");
+const pageSize = 12;
+let page = 1;
+let searchTimer;
 
-function renderBooks() {
-  const query = search.value.trim().normalize("NFKC").toLocaleLowerCase("fa");
-  const selectedAvailability = availability.value;
-  const selectedAuthor = authorFilter.value;
-  const filtered = books.filter((book) => {
-    const matchesTitle = (book.title || "").normalize("NFKC").toLocaleLowerCase("fa").includes(query);
-    const matchesAvailability = selectedAvailability === "all"
-      || (selectedAvailability === "available" && book.is_available)
-      || (selectedAvailability === "borrowed" && !book.is_available);
-    const matchesAuthor = selectedAuthor === "all" || String(book.author_id) === selectedAuthor;
-    return matchesTitle && matchesAvailability && matchesAuthor;
-  });
-  grid.replaceChildren(...filtered.map(createBookCard));
-  count.textContent = `نمایش ${new Intl.NumberFormat("fa-IR").format(filtered.length)} کتاب از ${new Intl.NumberFormat("fa-IR").format(books.length)}`;
-  empty.hidden = filtered.length !== 0;
+function updatePagination(result) {
+  pagination.hidden = result.pages <= 1;
+  previousPage.disabled = result.page <= 1;
+  nextPage.disabled = result.page >= result.pages;
+  pageLabel.textContent = `صفحهٔ ${new Intl.NumberFormat("fa-IR").format(result.page)} از ${new Intl.NumberFormat("fa-IR").format(result.pages)}`;
 }
 
 async function loadBooks() {
@@ -35,18 +31,24 @@ async function loadBooks() {
   grid.setAttribute("aria-busy", "true");
   grid.replaceChildren(...Array.from({ length: 8 }, createSkeletonCard));
   count.textContent = "در حال دریافت فهرست کتاب‌ها…";
+  const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+  const query = search.value.trim();
+  if (query) params.set("q", query);
+  if (availability.value !== "all") params.set("is_available", String(availability.value === "available"));
+  if (authorFilter.value !== "all") params.set("author_id", authorFilter.value);
+
   try {
-    books = await apiRequest("/api/books/");
-    const authors = new Map();
-    books.forEach((book) => authors.set(String(book.author_id), book.author?.display_name || "نام ثبت نشده"));
-    authorFilter.replaceChildren(new Option("همهٔ نویسندگان", "all"));
-    [...authors.entries()].sort((a, b) => a[1].localeCompare(b[1], "fa")).forEach(([id, name]) => {
-      authorFilter.add(new Option(name, id));
-    });
-    renderBooks();
+    const result = await apiRequest(`/api/books/?${params}`);
+    grid.replaceChildren(...result.items.map(createBookCard));
+    const first = result.total ? (result.page - 1) * result.page_size + 1 : 0;
+    const last = Math.min(result.page * result.page_size, result.total);
+    count.textContent = `نمایش ${new Intl.NumberFormat("fa-IR").format(first)} تا ${new Intl.NumberFormat("fa-IR").format(last)} از ${new Intl.NumberFormat("fa-IR").format(result.total)} کتاب`;
+    empty.hidden = result.items.length !== 0;
+    updatePagination(result);
   } catch (error) {
     grid.replaceChildren();
     count.textContent = "";
+    pagination.hidden = true;
     errorMessage.textContent = error.message;
     errorPanel.hidden = false;
   } finally {
@@ -54,18 +56,40 @@ async function loadBooks() {
   }
 }
 
-search.addEventListener("input", renderBooks);
-availability.addEventListener("change", renderBooks);
-authorFilter.addEventListener("change", renderBooks);
+async function loadAuthors() {
+  const authors = await apiRequest("/api/books/authors");
+  authorFilter.replaceChildren(new Option("همهٔ نویسندگان", "all"));
+  authors.forEach((author) => {
+    authorFilter.add(new Option(author.display_name || "نام ثبت نشده", String(author.id)));
+  });
+}
+
+search.addEventListener("input", () => {
+  window.clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => { page = 1; loadBooks(); }, 250);
+});
+availability.addEventListener("change", () => { page = 1; loadBooks(); });
+authorFilter.addEventListener("change", () => { page = 1; loadBooks(); });
+previousPage.addEventListener("click", () => { if (page > 1) { page -= 1; loadBooks(); } });
+nextPage.addEventListener("click", () => { page += 1; loadBooks(); });
 document.querySelector("[data-clear-filters]").addEventListener("click", () => {
   search.value = "";
   availability.value = "all";
   authorFilter.value = "all";
-  renderBooks();
+  page = 1;
+  loadBooks();
 });
 document.querySelector("[data-retry]").addEventListener("click", (event) => {
   event.currentTarget.disabled = true;
-  loadBooks().finally(() => { event.currentTarget.disabled = false; });
+  Promise.all([loadAuthors(), loadBooks()]).finally(() => { event.currentTarget.disabled = false; });
 });
 
-mountShell().then(loadBooks);
+mountShell().then(async () => {
+  try {
+    await loadAuthors();
+    await loadBooks();
+  } catch (error) {
+    errorMessage.textContent = error.message;
+    errorPanel.hidden = false;
+  }
+});

@@ -47,3 +47,11 @@ class BookOut(BaseModel):
     author: BookAuthorOut
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class BookPage(BaseModel):
+    items: list[BookOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int

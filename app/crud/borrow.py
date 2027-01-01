@@ -1,9 +1,11 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.models.borrow import Borrow
 from app.models.book import Book
+from app.models.user import User
+from app.core.config import settings
 from fastapi import HTTPException, status
 
 
@@ -21,6 +23,29 @@ def _is_active_borrow_conflict(error: IntegrityError) -> bool:
 
 def borrow_book(db: Session, user_id: int, book: Book):
     try:
+        user = (
+            db.query(User)
+            .filter(User.id == user_id)
+            .with_for_update()
+            .first()
+        )
+        if user is None or not user.is_active:
+            db.rollback()
+            raise HTTPException(status_code=401, detail="Could not validate credentials")
+
+        active_count = (
+            db.query(Borrow.id)
+            .filter(Borrow.user_id == user_id, Borrow.returned_at.is_(None))
+            .count()
+        )
+        if active_count >= settings.MAX_ACTIVE_LOANS_PER_USER:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Active loan limit reached",
+            )
+
+        now = datetime.now(timezone.utc)
         claimed = db.execute(
             update(Book)
             .where(Book.id == book.id, Book.is_available.is_(True))
@@ -34,7 +59,12 @@ def borrow_book(db: Session, user_id: int, book: Book):
                 detail="Book is not available"
             )
 
-        borrow = Borrow(user_id=user_id, book_id=book.id)
+        borrow = Borrow(
+            user_id=user_id,
+            book_id=book.id,
+            borrowed_at=now,
+            due_date=now + timedelta(days=settings.DEFAULT_LOAN_DAYS),
+        )
         db.add(borrow)
         db.commit()
         db.refresh(borrow)
@@ -90,6 +120,57 @@ def return_book(db: Session, user_id: int, book: Book):
             .values(is_available=True)
             .execution_options(synchronize_session=False)
         )
+        db.commit()
+        db.refresh(borrow)
+        return borrow
+    except Exception:
+        db.rollback()
+        raise
+
+
+def renew_book(db: Session, user_id: int, book: Book):
+    borrow = (
+        db.query(Borrow)
+        .filter(
+            Borrow.book_id == book.id,
+            Borrow.user_id == user_id,
+            Borrow.returned_at.is_(None),
+        )
+        .first()
+    )
+    if borrow is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You have not borrowed this book",
+        )
+    if borrow.renewal_count >= 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Loan has already been renewed",
+        )
+
+    due_date = borrow.due_date
+    now = datetime.now(timezone.utc)
+    if due_date.tzinfo is None:
+        due_date = due_date.replace(tzinfo=timezone.utc)
+    renewed_due_date = max(due_date, now) + timedelta(days=settings.DEFAULT_LOAN_DAYS)
+    try:
+        result = db.execute(
+            update(Borrow)
+            .where(
+                Borrow.id == borrow.id,
+                Borrow.returned_at.is_(None),
+                Borrow.renewal_count == 0,
+            )
+            .values(due_date=renewed_due_date, renewal_count=1)
+            .execution_options(synchronize_session=False)
+        )
+        if result.rowcount != 1:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Loan has already been renewed or returned",
+            )
         db.commit()
         db.refresh(borrow)
         return borrow

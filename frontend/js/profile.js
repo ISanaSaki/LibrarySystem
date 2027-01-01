@@ -19,6 +19,25 @@ function renderLoanList(target, loans, empty, history = false) {
     const copy = makeNode("div", "profile-loan-copy");
     copy.append(makeNode("h3", "", loan.title || "بی‌عنوان"));
     copy.append(makeNode("p", "", `امانت از ${formatDate(loan.borrowed_at)}`));
+    copy.append(makeNode("p", loan.is_overdue ? "loan-overdue" : "", `سررسید ${formatDate(loan.due_date)}${loan.is_overdue ? " · دارای دیرکرد" : ""}`));
+    if (!history && loan.renewal_count < 1) {
+      const renew = makeNode("button", "button button-secondary", "تمدید مهلت");
+      renew.type = "button";
+      renew.addEventListener("click", async () => {
+        renew.disabled = true;
+        try {
+          await apiRequest(`/api/borrow/renew/${loan.book_id}`, { method: "POST" });
+          setToast("مهلت امانت تمدید شد.");
+          await loadProfile();
+        } catch (error) {
+          setToast(error.message, "error");
+          renew.disabled = false;
+        }
+      });
+      item.append(renew);
+    } else if (!history) {
+      item.append(makeNode("p", "field-hint", "این امانت یک‌بار تمدید شده است."));
+    }
     if (history) {
       copy.append(makeNode("p", "", loan.returned_at
         ? `بازگشت در ${formatDate(loan.returned_at)}`

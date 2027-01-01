@@ -5,7 +5,14 @@ from app.core.dependencies import get_current_user
 from app.core.security import get_password_hash, verify_password
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.user import PasswordUpdate, UserOut, UserUpdate
+from app.schemas.user import (
+    AdminUserOut,
+    PasswordUpdate,
+    UserOut,
+    UserStatusUpdate,
+    UserUpdate,
+)
+from app.utils.permissions import require_role
 
 router = APIRouter()
 
@@ -23,6 +30,7 @@ def user_payload(user: User):
         "full_name": user.full_name,
         "phone": user.phone,
         "created_at": user.created_at,
+        "is_active": user.is_active,
         "author_id": user.author.id if user.author else None,
     }
 
@@ -55,3 +63,29 @@ def update_password(
     current_user.hashed_password = get_password_hash(data.new_password)
     db.commit()
     return {"detail": "Password updated"}
+
+
+@router.get("/", response_model=list[AdminUserOut])
+def list_users(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    require_role(current_user, "admin")
+    return db.query(User).order_by(User.created_at.desc(), User.id.desc()).all()
+
+
+@router.patch("/{user_id}/status", response_model=AdminUserOut)
+def update_user_status(
+    user_id: int,
+    data: UserStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    require_role(current_user, "admin")
+    user = db.query(User).filter(User.id == user_id).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.is_active = data.is_active
+    db.commit()
+    db.refresh(user)
+    return user
