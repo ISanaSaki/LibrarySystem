@@ -28,7 +28,7 @@ Create a local environment file from the example:
 Copy-Item .env.example .env
 ```
 
-Set a strong, random `SECRET_KEY` in `.env` (for example, generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Set the same PostgreSQL password in `POSTGRES_PASSWORD` and in `DATABASE_URL`.
+Set a random `SECRET_KEY` of at least 32 characters in `.env` (for example, generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Set the same PostgreSQL password in `POSTGRES_PASSWORD` and in `DATABASE_URL`.
 
 Build and start the services:
 
@@ -83,13 +83,14 @@ The display font stack prefers Markazi Text and falls back to the locally hosted
 
 ## Tests
 
-Run the backend tests with the project environment:
+Install the pinned test dependencies and run the backend suite:
 
 ```sh
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Most tests use an isolated in-memory SQLite database. PostgreSQL concurrency tests run only when `TEST_DATABASE_URL` points to a separate PostgreSQL test database whose name contains `test`; they never use the configured application database. Set that variable before running the suite to include the PostgreSQL tests.
+Most tests use an isolated in-memory SQLite database. PostgreSQL concurrency tests run only when `TEST_DATABASE_URL` points to a separate PostgreSQL test database whose name contains `test`; they never use the configured application database. Set that variable before running the suite to include the PostgreSQL tests. Login rejects requests after five failed attempts from one address in a 60-second window for each API process.
 
 ## Database migrations
 

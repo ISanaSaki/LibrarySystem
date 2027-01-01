@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from pydantic import ConfigDict
+from pydantic import ConfigDict, field_validator
 
 
 class Settings(BaseSettings):
@@ -14,6 +14,13 @@ class Settings(BaseSettings):
         env_file=".env",
         extra="allow", 
     )
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def require_strong_secret_key(cls, value: str) -> str:
+        if len(value.strip()) < 32:
+            raise ValueError("SECRET_KEY must contain at least 32 characters")
+        return value.strip()
 
 
 settings = Settings()
