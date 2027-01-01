@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from datetime import datetime
 from typing import Optional
 
@@ -7,6 +7,13 @@ class BookCreate(BaseModel):
     title: str
     description: Optional[str] = None
     author_id: Optional[int] = None
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def require_non_empty_title(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Title must not be empty")
+        return value.strip()
 
 
 class BookAuthorOut(BaseModel):
@@ -19,7 +26,17 @@ class BookAuthorOut(BaseModel):
 class BookUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
-    is_available: Optional[bool] = None
+
+    model_config = ConfigDict(extra="forbid")
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def require_non_empty_title_when_provided(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Title must not be empty")
+        return value.strip()
 
 
 class BookOut(BaseModel):
