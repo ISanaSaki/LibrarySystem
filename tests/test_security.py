@@ -57,6 +57,35 @@ def test_login_rate_limiter_blocks_after_five_failed_attempts(client):
         login_rate_limiter.reset()
 
 
+def test_successful_login_for_another_account_does_not_clear_failures(client):
+    login_rate_limiter.reset()
+    try:
+        for email in ("limited-account@example.com", "valid-account@example.com"):
+            assert client.post(
+                "/api/auth/register",
+                json={"email": email, "password": "valid-password"},
+            ).status_code == 200
+        for _ in range(5):
+            failed = client.post(
+                "/api/auth/login",
+                data={"username": "limited-account@example.com", "password": "wrong-password"},
+            )
+            assert failed.status_code == 400
+
+        successful = client.post(
+            "/api/auth/login",
+            data={"username": "valid-account@example.com", "password": "valid-password"},
+        )
+        assert successful.status_code == 200
+        still_limited = client.post(
+            "/api/auth/login",
+            data={"username": "limited-account@example.com", "password": "valid-password"},
+        )
+        assert still_limited.status_code == 429
+    finally:
+        login_rate_limiter.reset()
+
+
 def test_login_failures_are_isolated_by_ip_and_normalized_email():
     limiter = LoginRateLimiter(account_limit=2, ip_limit=10)
     limiter.record_failure("192.0.2.1", "first@example.com")
