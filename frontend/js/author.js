@@ -1,6 +1,6 @@
 import { apiRequest } from "./api.js";
 import { mountShell } from "./shell.js";
-import { makeNode, setMessage, setToast } from "./ui.js";
+import { makeNode, setToast } from "./ui.js";
 
 const pageError = document.querySelector("[data-page-error]");
 const authorContent = document.querySelector("[data-author-content]");
@@ -16,7 +16,8 @@ let currentAuthorId = null;
 let selectedBook = null;
 
 function showPageError(message) {
-  setMessage(pageError, message, "error");
+  pageError.replaceChildren(document.createTextNode(message));
+  pageError.hidden = !message;
 }
 
 function makeAuthorBook(book) {

@@ -1,29 +1,37 @@
+name: konjdenj
+
 services:
   web:
     build: .
-    container_name: library_api
+    container_name: KonjDenj
     ports:
-      - "8000:8000"
+      - "8001:8000"
     env_file:
       - .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     volumes:
       - .:/app
-    restart: always
+    # restart: always
 
   db:
     image: postgres:15
-    container_name: library_db
+    container_name: KonjDenj_db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: library_db
+      POSTGRES_DB: KonjDenj_db
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d KonjDenj_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # restart: always
 
 volumes:
   postgres_data:

@@ -1,1 +1,1 @@
-"""Command line utilities for LibrarySystem."""
+"""Command line utilities for KonjDenj."""
