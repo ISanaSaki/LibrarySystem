@@ -29,8 +29,6 @@ class BookUpdate(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    model_config = ConfigDict(extra="forbid")
-
     @field_validator("title", mode="before")
     @classmethod
     def require_non_empty_title_when_provided(cls, value):

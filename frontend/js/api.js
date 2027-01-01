@@ -1,4 +1,5 @@
 const detailMessages = new Map([
+  ["Current password is incorrect", "گذرواژهٔ فعلی درست نیست."],
   ["Could not validate credentials", "نشست شما معتبر نیست. دوباره وارد شوید."],
   ["Book not found", "کتاب پیدا نشد. فهرست را تازه‌سازی کنید."],
   ["Author profile already exists", "نمایهٔ نویسنده از قبل ساخته شده است."],

@@ -60,6 +60,7 @@ export async function mountShell() {
   addLink(nav, "/", "خانه", path);
   addLink(nav, "/books.html", "قفسه", path);
   if (user) {
+    addLink(nav, "/profile.html", "نمایهٔ من", path);
     addLink(nav, "/my-borrows.html", "امانت‌های من", path);
     if (user.role === "author") addLink(nav, "/author.html", "پنل نویسنده", path);
     if (user.role === "admin") addLink(nav, "/admin.html", "پنل مدیر", path);

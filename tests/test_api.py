@@ -103,6 +103,7 @@ def test_frontend_and_api_docs_are_served(client):
         "/login.html",
         "/register.html",
         "/my-borrows.html",
+        "/profile.html",
         "/author.html",
         "/admin.html",
         "/404.html",

@@ -175,7 +175,12 @@ async function init() {
     currentAuthorId = user.author_id;
     createProfileCard.hidden = Boolean(currentAuthorId);
     editProfileCard.hidden = !currentAuthorId;
-    if (currentAuthorId) await loadBooks();
+    if (currentAuthorId) {
+      const author = await apiRequest("/api/authors/me");
+      document.querySelector("#update-display-name").value = author.display_name || "";
+      document.querySelector("#update-bio").value = author.bio || "";
+      await loadBooks();
+    }
     else {
       booksList.replaceChildren();
       booksEmpty.hidden = false;

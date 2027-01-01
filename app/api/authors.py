@@ -40,6 +40,18 @@ def create_author_profile(
     return author
 
 
+@router.get("/me", response_model=AuthorResponse)
+def get_my_author_profile(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    require_role(current_user, "author")
+    author = get_author_by_user_id(db, current_user.id)
+    if not author:
+        raise HTTPException(status_code=404, detail="Author profile not found")
+    return author
+
+
 @router.put("/me", response_model=AuthorResponse)
 def update_author_profile(
     author_data: AuthorUpdate,

@@ -5,9 +5,35 @@ from app.db.session import get_db
 from app.api.deps import get_current_user
 from app.models.book import Book
 from app.schemas.borrow import BorrowResponse
+from app.schemas.borrow import BorrowHistoryItem
+from app.models.borrow import Borrow
 from app.crud.borrow import borrow_book, return_book
 
 router = APIRouter()
+
+
+@router.get("/history", response_model=list[BorrowHistoryItem])
+def borrow_history(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    rows = (
+        db.query(Borrow, Book.title)
+        .join(Book, Book.id == Borrow.book_id)
+        .filter(Borrow.user_id == current_user.id)
+        .order_by(Borrow.borrowed_at.desc(), Borrow.id.desc())
+        .all()
+    )
+    return [
+        {
+            "id": borrow.id,
+            "book_id": borrow.book_id,
+            "title": title,
+            "borrowed_at": borrow.borrowed_at,
+            "returned_at": borrow.returned_at,
+        }
+        for borrow, title in rows
+    ]
 
 
 @router.post("/{book_id}", response_model=BorrowResponse)
