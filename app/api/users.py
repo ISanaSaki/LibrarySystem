@@ -85,6 +85,11 @@ def update_user_status(
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
+    if user_id == current_user.id and not data.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Administrators cannot deactivate their own account",
+        )
     user.is_active = data.is_active
     db.commit()
     db.refresh(user)

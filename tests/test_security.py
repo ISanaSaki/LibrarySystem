@@ -3,7 +3,10 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.core.security import get_password_hash
 from app.core.rate_limit import LoginRateLimiter, login_rate_limiter
+from app.models.user import User
+from conftest import login_headers
 
 
 def test_secret_key_requires_at_least_32_characters():
@@ -61,3 +64,28 @@ def test_success_does_not_clear_the_higher_per_ip_login_limit():
     with pytest.raises(HTTPException) as blocked:
         limiter.check("192.0.2.2", "valid-user@example.com")
     assert blocked.value.status_code == 429
+
+
+def test_admin_cannot_deactivate_their_own_account(client):
+    db = client.app.state.testing_session_local()
+    try:
+        admin = User(
+            email="self-admin@example.com",
+            hashed_password=get_password_hash("admin-password"),
+            role="admin",
+        )
+        db.add(admin)
+        db.commit()
+        admin_id = admin.id
+    finally:
+        db.close()
+
+    headers = login_headers(client, "self-admin@example.com", "admin-password")
+    response = client.patch(
+        f"/api/users/{admin_id}/status",
+        json={"is_active": False},
+        headers=headers,
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Administrators cannot deactivate their own account"
+    assert client.get("/api/users/me", headers=headers).status_code == 200
