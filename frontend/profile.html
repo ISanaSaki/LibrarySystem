@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4eddf"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>نمایهٔ من | کنج دنج</title><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/app.css"><script type="module" src="/js/profile.js"></script></head>
+<body><a class="skip-link" href="#main">رفتن به محتوای اصلی</a><header data-site-header></header>
+<main class="page-main page-shell" id="main">
+  <div class="page-heading"><div><p class="eyebrow">حساب کتاب‌خوانی شما</p><h1>نمایهٔ من</h1><p>اطلاعات حساب و وضعیت امانت‌های خود را مدیریت کنید.</p></div></div>
+  <section class="error-panel" data-profile-error hidden role="alert"><p data-profile-error-message></p></section>
+  <div class="profile-grid" data-profile-content hidden>
+    <section class="panel-card"><h2>اطلاعات حساب</h2><form class="form-stack" data-profile-form>
+      <div class="field"><label for="profile-email">ایمیل</label><input class="input" id="profile-email" name="email" type="email" readonly></div>
+      <div class="field"><label for="profile-full-name">نام کامل</label><input class="input" id="profile-full-name" name="full_name" autocomplete="name"></div>
+      <div class="field"><label for="profile-phone">شمارهٔ تماس</label><input class="input" id="profile-phone" name="phone" type="tel" autocomplete="tel" dir="ltr"></div>
+      <button class="button button-primary" type="submit" data-profile-submit>ذخیرهٔ اطلاعات</button>
+    </form></section>
+    <section class="panel-card"><h2>تغییر گذرواژه</h2><form class="form-stack" data-password-form>
+      <div class="field"><label for="current-password">گذرواژهٔ فعلی</label><input class="input" id="current-password" name="current_password" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="new-password">گذرواژهٔ تازه</label><input class="input" id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8" required><small class="field-hint">گذرواژه باید دست‌کم ۸ نویسه داشته باشد.</small></div>
+      <div class="field"><label for="confirm-password">تکرار گذرواژهٔ تازه</label><input class="input" id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="button button-secondary" type="submit" data-password-submit>ذخیرهٔ گذرواژه</button>
+    </form></section>
+    <section class="panel-card"><h2>امانت‌های فعال</h2><div class="profile-loan-list" data-active-loans aria-live="polite" aria-busy="true"></div><p class="field-hint" data-active-empty hidden>در حال حاضر کتابی پیش شما نیست.</p></section>
+    <section class="panel-card"><h2>تاریخچهٔ امانت‌ها</h2><div class="profile-loan-list" data-loan-history aria-live="polite" aria-busy="true"></div><p class="field-hint" data-history-empty hidden>هنوز امانتی در تاریخچه ثبت نشده است.</p></section>
+  </div>
+</main>
+<footer class="site-footer page-shell"><a class="footer-brand" href="/">کنج دنج</a><span>کتاب‌ها، آرام‌تر از زمان ورق می‌خورند.</span><a href="/books.html">دیدن قفسه</a></footer></body>
+</html>
