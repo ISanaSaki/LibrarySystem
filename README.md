@@ -69,15 +69,7 @@ The script asks for an email and password. Sign in at `/login.html` with that em
 
 ### Home (desktop)
 
-![KonjDenj home page at 1440 pixels wide](docs/screenshots/home-1440.png)
-
-### Books (desktop)
-
-![KonjDenj book listing at 1440 pixels wide](docs/screenshots/books-1440.png)
-
-### Home (mobile)
-
-![KonjDenj home page at 360 pixels wide](docs/screenshots/home-360.png)
+![KonjDenj home page full desktop view](docs/screenshots/home-desktop-full.png)
 
 The display font stack prefers Markazi Text and falls back to the locally hosted Vazirmatn font. Vazirmatn is used for body text and controls.
 
