@@ -65,6 +65,8 @@ The script asks for an email and password. Sign in at `/login.html` with that em
 - `/author.html` — author profile and book management
 - `/admin.html` — author assignment, book management, statistics, and borrowed books
 
+Borrow and return books with `POST /api/borrow/{book_id}` and `POST /api/borrow/return/{book_id}`.
+
 ## Screenshots
 
 ### Home (desktop)

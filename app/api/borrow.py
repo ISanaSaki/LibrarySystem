@@ -10,7 +10,7 @@ from app.crud.borrow import borrow_book, return_book
 router = APIRouter()
 
 
-@router.post("/borrow/{book_id}", response_model=BorrowResponse)
+@router.post("/{book_id}", response_model=BorrowResponse)
 def borrow_book_api(
     book_id: int,
     db: Session = Depends(get_db),
