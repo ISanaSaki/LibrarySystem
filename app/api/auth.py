@@ -35,13 +35,14 @@ def login(
     db: Session = Depends(get_db),
 ):
     source = request.client.host if request.client else "unknown"
-    login_rate_limiter.check(source)
+    normalized_email = form_data.username.strip().casefold()
+    login_rate_limiter.check(source, normalized_email)
     user = get_user_by_email(db, form_data.username)
     if not user or not user.is_active or not verify_password(form_data.password, user.hashed_password):
-        login_rate_limiter.record_failure(source)
+        login_rate_limiter.record_failure(source, normalized_email)
         raise HTTPException(status_code=400, detail="Invalid credentials")
 
-    login_rate_limiter.clear(source)
+    login_rate_limiter.clear_account(source, normalized_email)
     access_token = create_access_token(
         data={"sub": str(user.id)}
     )
