@@ -1,24 +1,23 @@
-fastapi
-uvicorn[standard]
+fastapi==0.110.0
+uvicorn[standard]==0.27.1
 
 # Database
-SQLAlchemy
-psycopg2-binary
+SQLAlchemy==2.0.29
+psycopg2-binary==2.9.11
 
 # Migrations
-alembic
+alembic==1.13.1
 
 # Validation & Settings (Pydantic v2)
-pydantic
-pydantic-settings
-pydantic[email]
+pydantic[email]==2.6.4
+pydantic-settings==2.2.1
 
 # Auth & Security
-python-jose
-passlib[argon2]
+python-jose==3.3.0
+passlib[argon2]==1.7.4
 
 # Environment variables
-python-dotenv
+python-dotenv==1.0.1
 
 # Optional (Swagger form support)
-python-multipart
+python-multipart==0.0.9
