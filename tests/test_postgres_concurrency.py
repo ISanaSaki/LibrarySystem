@@ -27,7 +27,7 @@ def test_concurrent_borrow_requests_only_create_one_active_loan(postgres_client)
         reader_headers.append(login_headers(client, email, "password"))
 
     def borrow(headers):
-        return client.post(f"/api/borrow/borrow/{book['id']}", headers=headers)
+        return client.post(f"/api/borrow/{book['id']}", headers=headers)
 
     with ThreadPoolExecutor(max_workers=2) as executor:
         responses = list(executor.map(borrow, reader_headers))

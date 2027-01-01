@@ -5,6 +5,8 @@ from jose import jwt
 from passlib.context import CryptContext
 from app.core.config import settings
 
+MIN_PASSWORD_LENGTH = 8
+
 # =====================
 # Password hashing
 # =====================

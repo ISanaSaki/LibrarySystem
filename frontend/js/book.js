@@ -48,7 +48,7 @@ function renderBook(book, user, borrowedByMe) {
       borrowButton.disabled = true;
       borrowButton.textContent = "در حال ثبت امانت…";
       try {
-        await apiRequest(`/api/borrow/borrow/${book.id}`, { method: "POST" });
+        await apiRequest(`/api/borrow/${book.id}`, { method: "POST" });
         setToast("کتاب برای شما ثبت شد.");
         await loadBook(user);
       } catch (error) {

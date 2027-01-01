@@ -78,7 +78,7 @@ def test_borrow_return_history_and_delete_conflict(client):
 
     client.post("/api/auth/register", json={"email": "reader@example.com", "password": "password"})
     reader_headers = login_headers(client, "reader@example.com", "password")
-    borrowed = client.post(f"/api/borrow/borrow/{book['id']}", headers=reader_headers)
+    borrowed = client.post(f"/api/borrow/{book['id']}", headers=reader_headers)
     assert borrowed.status_code == 200
     assert client.get("/api/reports/my-borrows", headers=reader_headers).json()[0]["title"] == "Borrow Me"
     assert client.delete(f"/api/books/{book['id']}", headers=author_headers).status_code == 409

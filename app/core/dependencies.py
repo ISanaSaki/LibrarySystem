@@ -7,6 +7,7 @@ from app.core.security import SECRET_KEY, ALGORITHM
 from app.db.session import get_db
 from app.crud.user import get_user_by_id
 from app.models.user import User
+from app.utils.permissions import require_roles
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/api/auth/login"
@@ -41,9 +42,4 @@ def get_current_user(
 def get_current_author(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    if current_user.role != "author":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only authors are allowed"
-        )
-    return current_user
+    return require_roles(current_user, ("author",), "Only authors are allowed")
