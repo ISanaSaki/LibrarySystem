@@ -7,18 +7,23 @@ from fastapi import HTTPException, status
 
 
 class LoginRateLimiter:
-    def __init__(self, limit: int = 5, window_seconds: int = 60):
-        self.limit = limit
+    def __init__(self, account_limit: int = 5, ip_limit: int = 30, window_seconds: int = 60):
+        self.account_limit = account_limit
+        self.ip_limit = ip_limit
         self.window_seconds = window_seconds
-        self.failures: dict[str, deque[float]] = {}
+        self.account_failures: dict[tuple[str, str], deque[float]] = {}
+        self.ip_failures: dict[str, deque[float]] = {}
         self.lock = Lock()
 
-    def check(self, key: str) -> None:
+    def check(self, ip: str, email: str) -> None:
         now = monotonic()
+        account_key = (ip, email.strip().casefold())
         with self.lock:
             self._prune(now)
-            attempts = self.failures.get(key, deque())
-            if len(attempts) >= self.limit:
+            account_attempts = self.account_failures.get(account_key, deque())
+            ip_attempts = self.ip_failures.get(ip, deque())
+            if len(account_attempts) >= self.account_limit or len(ip_attempts) >= self.ip_limit:
+                attempts = account_attempts if len(account_attempts) >= self.account_limit else ip_attempts
                 retry_after = max(1, ceil(self.window_seconds - (now - attempts[0])))
                 raise HTTPException(
                     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -26,28 +31,36 @@ class LoginRateLimiter:
                     headers={"Retry-After": str(retry_after)},
                 )
 
-    def record_failure(self, key: str) -> None:
+    def record_failure(self, ip: str, email: str) -> None:
         now = monotonic()
+        account_key = (ip, email.strip().casefold())
         with self.lock:
             self._prune(now)
-            self.failures.setdefault(key, deque()).append(now)
+            self.account_failures.setdefault(account_key, deque()).append(now)
+            self.ip_failures.setdefault(ip, deque()).append(now)
 
-    def clear(self, key: str) -> None:
+    def clear_account(self, ip: str, email: str) -> None:
         with self.lock:
-            self.failures.pop(key, None)
+            self.account_failures.pop((ip, email.strip().casefold()), None)
 
     def reset(self) -> None:
         with self.lock:
-            self.failures.clear()
+            self.account_failures.clear()
+            self.ip_failures.clear()
 
     def _prune(self, now: float) -> None:
         cutoff = now - self.window_seconds
-        for key in tuple(self.failures):
-            attempts = self.failures[key]
+        self._prune_map(self.account_failures, cutoff)
+        self._prune_map(self.ip_failures, cutoff)
+
+    @staticmethod
+    def _prune_map(failures, cutoff: float) -> None:
+        for key in tuple(failures):
+            attempts = failures[key]
             while attempts and attempts[0] <= cutoff:
                 attempts.popleft()
             if not attempts:
-                del self.failures[key]
+                del failures[key]
 
 
 login_rate_limiter = LoginRateLimiter()
