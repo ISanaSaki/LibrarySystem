@@ -9,7 +9,10 @@ A same-origin library application with a FastAPI API and a Persian, right-to-lef
 - Manage a reader account and active loans
 - Authors can maintain their profile and manage their own books
 - Admins can assign books to authors, manage books, and view library reports
-- Responsive layout, dark theme, keyboard focus states, and locally hosted fonts
+- Responsive Persian RTL layout with light and dark themes, keyboard focus states, and locally hosted Vazirmatn font
+- Scroll-triggered reveal effects and animated library statistics
+- Subtle book-card tilt, animated dialogs, and toast feedback
+- Reduced-motion support for visitors who prefer less animation
 
 ## Requirements
 
@@ -32,7 +35,7 @@ Build and start the services:
 docker compose up --build
 ```
 
-The Compose database name is `library_db`. Migrations run when the web container starts. The repository's default web mapping is `8000:8000`, so the UI and API are available at `http://localhost:8000` and the API docs at `http://localhost:8000/docs`. If the host port is already in use, change only the left side of the `ports` mapping (for example, `8001:8000`) and use that host port in the URLs. In this development checkout the host port is `8001`.
+The Compose database name is `KonjDenj_db`. Migrations run when the web container starts. The UI and API are available at `http://localhost:8001`, and the API docs are at `http://localhost:8001/docs`.
 
 Useful commands:
 
@@ -64,17 +67,19 @@ The script asks for an email and password. Sign in at `/login.html` with that em
 
 ## Screenshots
 
-### Home — desktop
+### Home (desktop)
 
-![Library home page at desktop width](docs/screenshots/home-1440.png)
+![KonjDenj home page at 1440 pixels wide](docs/screenshots/home-1440.png)
 
-### Books — desktop
+### Books (desktop)
 
-![Book listing page at desktop width](docs/screenshots/books-1440.png)
+![KonjDenj book listing at 1440 pixels wide](docs/screenshots/books-1440.png)
 
-### Home — mobile
+### Home (mobile)
 
-![Library home page at mobile width](docs/screenshots/home-360.png)
+![KonjDenj home page at 360 pixels wide](docs/screenshots/home-360.png)
+
+The display font stack prefers Markazi Text and falls back to the locally hosted Vazirmatn font. Vazirmatn is used for body text and controls.
 
 ## Tests
 
