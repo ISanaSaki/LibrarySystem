@@ -1,4 +1,5 @@
 import pytest
+from pathlib import Path
 from fastapi import HTTPException
 from pydantic import ValidationError
 
@@ -19,6 +20,22 @@ def test_secret_key_requires_at_least_32_characters():
         Settings(**values, SECRET_KEY="too-short")
     settings = Settings(**values, SECRET_KEY="a-secret-key-with-more-than-32-characters")
     assert len(settings.SECRET_KEY) >= 32
+
+
+def test_env_example_secret_placeholder_is_rejected_at_startup():
+    example_path = Path(__file__).resolve().parents[1] / ".env.example"
+    placeholder = next(
+        line.partition("=")[2]
+        for line in example_path.read_text(encoding="utf-8").splitlines()
+        if line.startswith("SECRET_KEY=")
+    )
+    with pytest.raises(ValidationError, match="placeholder value"):
+        Settings(
+            DATABASE_URL="postgresql+psycopg2://postgres:postgres@localhost/test_db",
+            SECRET_KEY=placeholder,
+            ALGORITHM="HS256",
+            ACCESS_TOKEN_EXPIRE_MINUTES=30,
+        )
 
 
 def test_login_rate_limiter_blocks_after_five_failed_attempts(client):

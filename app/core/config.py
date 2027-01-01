@@ -18,9 +18,12 @@ class Settings(BaseSettings):
     @field_validator("SECRET_KEY")
     @classmethod
     def require_strong_secret_key(cls, value: str) -> str:
-        if len(value.strip()) < 32:
+        secret_key = value.strip()
+        if secret_key.casefold().startswith(("replace_with_", "your_secret_key")):
+            raise ValueError("SECRET_KEY must not use a placeholder value")
+        if len(secret_key) < 32:
             raise ValueError("SECRET_KEY must contain at least 32 characters")
-        return value.strip()
+        return secret_key
 
 
 settings = Settings()
