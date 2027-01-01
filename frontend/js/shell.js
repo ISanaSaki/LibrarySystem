@@ -69,10 +69,11 @@ export async function mountShell() {
   }
 
   const actions = node("div", "header-actions");
-  const theme = node("button", "theme-toggle", "پوسته");
+  const theme = node("button", "theme-toggle");
   theme.type = "button";
   theme.dataset.themeToggle = "";
   theme.setAttribute("aria-label", "تغییر پوستهٔ رنگی");
+  theme.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
   const moon = document.createElementNS(ns, "svg");
   moon.setAttribute("viewBox", "0 0 24 24");
   moon.setAttribute("class", "icon icon-moon");
@@ -84,7 +85,7 @@ export async function mountShell() {
   moonLine.setAttribute("class", "icon-line");
   moonLine.setAttribute("d", "M19.2 15.8A8 8 0 0 1 8.2 4.8a8.6 8.6 0 1 0 11 11z");
   moon.append(moonFill, moonLine);
-  theme.prepend(moon);
+  theme.append(moon, node("span", "theme-toggle-label", "پوسته"));
   actions.append(theme);
   if (user) {
     const logout = node("button", "logout-button", "خروج");

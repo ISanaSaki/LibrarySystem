@@ -1,4 +1,5 @@
 import { apiRequest } from "./api.js";
+import { animateCounter } from "./motion.js";
 import { mountShell } from "./shell.js";
 
 const statsPanel = document.querySelector("[data-stats]");
@@ -20,9 +21,7 @@ async function loadStats() {
   try {
     const stats = await apiRequest("/api/reports/stats");
     Object.entries(fields).forEach(([key, field]) => {
-      field.classList.remove("skeleton");
-      field.textContent = new Intl.NumberFormat("fa-IR").format(stats[key]);
-      field.removeAttribute("aria-label");
+      animateCounter(field, stats[key]);
     });
   } catch (error) {
     errorPanel.textContent = `${error.message} `;

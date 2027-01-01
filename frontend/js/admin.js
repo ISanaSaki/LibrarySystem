@@ -1,6 +1,7 @@
 import { apiRequest } from "./api.js";
+import { animateCounter } from "./motion.js";
 import { mountShell } from "./shell.js";
-import { makeNode, setMessage, setToast } from "./ui.js";
+import { makeNode, setToast } from "./ui.js";
 
 const dashboard = document.querySelector("[data-dashboard]");
 const dashboardError = document.querySelector("[data-dashboard-error]");
@@ -99,10 +100,9 @@ async function loadDashboard() {
       apiRequest("/api/authors/"),
       apiRequest("/api/reports/borrowed-books"),
     ]);
-    document.querySelector("[data-total]").textContent = new Intl.NumberFormat("fa-IR").format(stats.total);
-    document.querySelector("[data-available]").textContent = new Intl.NumberFormat("fa-IR").format(stats.available);
-    document.querySelector("[data-borrowed]").textContent = new Intl.NumberFormat("fa-IR").format(stats.borrowed);
-    document.querySelectorAll(".admin-stat .stat-number").forEach((number) => number.classList.remove("skeleton"));
+    animateCounter(document.querySelector("[data-total]"), stats.total);
+    animateCounter(document.querySelector("[data-available]"), stats.available);
+    animateCounter(document.querySelector("[data-borrowed]"), stats.borrowed);
     renderAuthors(authors);
     renderBorrowed(borrowedBooks);
     await loadBooks();
@@ -196,7 +196,7 @@ document.querySelector("[data-all-books-retry]").addEventListener("click", (even
 async function init() {
   const user = await mountShell();
   if (!user || user.role !== "admin") {
-    setMessage(dashboardErrorMessage, "این پنل فقط برای مدیر کتابخانه است.", "error");
+    dashboardErrorMessage.textContent = "این پنل فقط برای مدیر کتابخانه است.";
     dashboardError.hidden = false;
     dashboardError.querySelector("[data-dashboard-retry]").hidden = true;
     dashboardLogin.hidden = false;
