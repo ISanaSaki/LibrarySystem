@@ -7,7 +7,7 @@ from app.models.book import Book
 from app.schemas.borrow import BorrowResponse
 from app.schemas.borrow import BorrowHistoryItem
 from app.models.borrow import Borrow
-from app.crud.borrow import borrow_book, return_book
+from app.crud.borrow import borrow_book, return_book, renew_book
 
 router = APIRouter()
 
@@ -30,7 +30,10 @@ def borrow_history(
             "book_id": borrow.book_id,
             "title": title,
             "borrowed_at": borrow.borrowed_at,
+            "due_date": borrow.due_date,
             "returned_at": borrow.returned_at,
+            "renewal_count": borrow.renewal_count,
+            "is_overdue": borrow.is_overdue,
         }
         for borrow, title in rows
     ]
@@ -60,3 +63,16 @@ def return_book_api(
         raise HTTPException(status_code=404, detail="Book not found")
 
     return return_book(db, current_user.id, book)
+
+
+@router.post("/renew/{book_id}", response_model=BorrowResponse)
+def renew_book_api(
+    book_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    book = db.query(Book).filter(Book.id == book_id).first()
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    return renew_book(db, current_user.id, book)

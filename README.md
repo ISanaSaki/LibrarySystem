@@ -5,10 +5,11 @@ A same-origin library application with a FastAPI API and a Persian, right-to-lef
 ## Features
 
 - Browse, search, and filter books by author and availability
-- View book details and borrow or return books
+- View book details and borrow, return, or renew a loan once
+- Track due dates, overdue loans, and complete borrowing history
 - Manage a reader account and active loans
 - Authors can maintain their profile and manage their own books
-- Admins can assign books to authors, manage books, and view library reports
+- Admins can assign books to authors, manage books and user accounts, and view loan reports
 - Responsive Persian RTL layout with light and dark themes, keyboard focus states, and locally hosted Vazirmatn font
 - Scroll-triggered reveal effects and animated library statistics
 - Subtle book-card tilt, animated dialogs, and toast feedback
@@ -35,7 +36,7 @@ Build and start the services:
 docker compose up --build
 ```
 
-The Compose database name is `KonjDenj_db`. Migrations run when the web container starts. The UI and API are available at `http://localhost:8001`, and the API docs are at `http://localhost:8001/docs`.
+The Compose database name is `KonjDenj_db`. Migrations run when the web container starts. `DEFAULT_LOAN_DAYS` defaults to `14`, and `MAX_ACTIVE_LOANS_PER_USER` defaults to `3`. The UI and API are available at `http://localhost:8001`, and the API docs are at `http://localhost:8001/docs`.
 
 Useful commands:
 
@@ -62,10 +63,15 @@ The script asks for an email and password. Sign in at `/login.html` with that em
 - `/book.html?id=<book-id>` — book details and borrow/return action
 - `/login.html` and `/register.html` — authentication
 - `/my-borrows.html` — active loans for the signed-in reader
+- `/profile.html` — profile details, password, active loans, and history
 - `/author.html` — author profile and book management
 - `/admin.html` — author assignment, book management, statistics, and borrowed books
 
-Borrow and return books with `POST /api/borrow/{book_id}` and `POST /api/borrow/return/{book_id}`.
+Borrow, return, and renew books with `POST /api/borrow/{book_id}`, `POST /api/borrow/return/{book_id}`, and `POST /api/borrow/renew/{book_id}`. A loan is due after `DEFAULT_LOAN_DAYS` and can be renewed once.
+
+`GET /api/books/` accepts `q`, `page`, and `page_size` (1–100), along with the existing `author_id` and `is_available` filters. It returns `{ items, total, page, page_size, pages }`. `GET /api/books/authors` returns the complete author list used by the filter.
+
+Admins can list users at `GET /api/users/` and activate or deactivate one with `PATCH /api/users/{user_id}/status` and `{ "is_active": true|false }`. Deactivated accounts cannot log in or use existing access tokens. `GET /api/reports/borrowed-books` returns active loans with borrower, borrow date, due date, and overdue status.
 
 ## Screenshots
 
@@ -83,7 +89,7 @@ Run the backend tests with the project environment:
 python -m pytest -q
 ```
 
-The tests use an isolated SQLite database and do not connect to the Compose PostgreSQL database.
+Most tests use an isolated in-memory SQLite database. PostgreSQL concurrency tests run only when `TEST_DATABASE_URL` points to a separate PostgreSQL test database whose name contains `test`; they never use the configured application database. Set that variable before running the suite to include the PostgreSQL tests.
 
 ## Database migrations
 

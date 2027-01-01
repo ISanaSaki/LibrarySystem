@@ -17,7 +17,7 @@ def my_borrowed_books(
     current_user: User = Depends(get_current_user),
 ):
     borrows = (
-        db.query(Borrow.book_id, Book.title, Borrow.borrowed_at)
+        db.query(Borrow, Book.title)
         .join(Book, Book.id == Borrow.book_id)
         .filter(Borrow.user_id == current_user.id, Borrow.returned_at.is_(None))
         .all()
@@ -26,10 +26,13 @@ def my_borrowed_books(
     return [
         {
             "book_id": borrow.book_id,
-            "title": borrow.title,
+            "title": title,
             "borrowed_at": borrow.borrowed_at,
+            "due_date": borrow.due_date,
+            "renewal_count": borrow.renewal_count,
+            "is_overdue": borrow.is_overdue,
         }
-        for borrow in borrows
+        for borrow, title in borrows
     ]
 @router.get("/my-books")
 def my_written_books(
@@ -51,8 +54,27 @@ def borrowed_books(
     current_user: User = Depends(get_current_user),
 ):
     require_role(current_user, "admin")
-    books = db.query(Book).filter(Book.is_available == False).all()
-    return books
+    rows = (
+        db.query(Borrow, Book, User)
+        .join(Book, Book.id == Borrow.book_id)
+        .join(User, User.id == Borrow.user_id)
+        .filter(Borrow.returned_at.is_(None))
+        .order_by(Borrow.borrowed_at.desc(), Borrow.id.desc())
+        .all()
+    )
+    return [
+        {
+            "id": borrow.id,
+            "book_id": book.id,
+            "title": book.title,
+            "borrower_name": user.full_name or user.email,
+            "borrower_email": user.email,
+            "borrowed_at": borrow.borrowed_at,
+            "due_date": borrow.due_date,
+            "is_overdue": borrow.is_overdue,
+        }
+        for borrow, book, user in rows
+    ]
 
 
 @router.get("/stats")

@@ -18,6 +18,7 @@ class UserOut(BaseModel):
     full_name: str | None
     phone: str | None
     created_at: datetime
+    is_active: bool = True
     author_id: int | None = None
 
     model_config = ConfigDict(from_attributes=True)
@@ -44,3 +45,20 @@ class PasswordUpdate(BaseModel):
     new_password: str = Field(min_length=8)
 
     model_config = ConfigDict(extra="forbid")
+
+
+class UserStatusUpdate(BaseModel):
+    is_active: bool
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class AdminUserOut(BaseModel):
+    id: int
+    email: EmailStr
+    full_name: str | None
+    role: str
+    created_at: datetime
+    is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)

@@ -1,12 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import Optional
 
 from app.db.session import get_db
-from app.schemas.book import BookCreate, BookUpdate, BookOut
+from app.schemas.book import BookCreate, BookUpdate, BookOut, BookPage
 from app.crud import book as crud_book
 from app.core.dependencies import get_current_user
 from app.models.user import User
+from app.models.author import Author
+from app.schemas.author import AuthorSummary
 from app.utils.permissions import require_author, require_book_owner
 
 router = APIRouter()
@@ -31,13 +33,25 @@ def create_book(
         author_id = current_user.author.id
     return crud_book.create_book(db=db, book=book, author_id=author_id)
 
-@router.get("/", response_model=List[BookOut])
+@router.get("/", response_model=BookPage)
 def list_books(
     author_id: Optional[int] = None,
     is_available: Optional[bool] = None,
+    q: Optional[str] = None,
+    page: int = 1,
+    page_size: int = 12,
     db: Session = Depends(get_db)
 ):
-    return crud_book.get_books(db, author_id, is_available)
+    if page < 1:
+        raise HTTPException(status_code=422, detail="page must be at least 1")
+    if page_size < 1 or page_size > 100:
+        raise HTTPException(status_code=422, detail="page_size must be between 1 and 100")
+    return crud_book.get_books(db, author_id, is_available, q, page, page_size)
+
+
+@router.get("/authors", response_model=list[AuthorSummary])
+def list_book_authors(db: Session = Depends(get_db)):
+    return db.query(Author).order_by(Author.display_name, Author.id).all()
 
 
 @router.get("/{book_id}", response_model=BookOut)

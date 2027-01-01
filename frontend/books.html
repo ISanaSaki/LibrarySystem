@@ -11,6 +11,11 @@
   </section>
   <p class="filter-count" data-book-count aria-live="polite"></p>
   <div class="books-grid" data-books aria-live="polite" aria-busy="true"></div>
+  <nav class="pagination" data-pagination aria-label="صفحه‌بندی کتاب‌ها" hidden>
+    <button class="button button-secondary" type="button" data-page-previous>صفحهٔ قبل</button>
+    <span data-page-label aria-live="polite"></span>
+    <button class="button button-secondary" type="button" data-page-next>صفحهٔ بعد</button>
+  </nav>
   <section class="empty-panel" data-empty hidden><span class="empty-icon" aria-hidden="true">⌕</span><h2>کتابی پیدا نشد</h2><p>عبارت جست‌وجو یا پالایه‌ها را تغییر دهید.</p><button class="button button-secondary" type="button" data-clear-filters>پاک‌کردن پالایه‌ها</button></section>
   <section class="error-panel books-error-panel" data-error hidden role="alert"><h2>قفسه باز نشد</h2><p data-error-message></p><button class="button button-secondary" type="button" data-retry>تلاش دوباره</button></section>
 </main>
